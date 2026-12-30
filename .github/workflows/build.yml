@@ -14,9 +14,9 @@ jobs:
           arduino-cli lib install "Adafruit ST7735 and ST7789 Library" "Adafruit GFX Library" "WebSockets"
       - name: Compile
         run: |
-          mkdir wifi_repeater
-          cp wifi_repeater.ino wifi_repeater/
-          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out wifi_repeater
+          mkdir lcd_test
+          cp lcd_test.ino lcd_test/
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out lcd_test
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
