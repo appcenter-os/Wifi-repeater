@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 and libraries
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls $URL
+          arduino-cli core install esp32:esp32 --additional-urls $URL
+          arduino-cli lib install "Adafruit ST7735 and ST7789 Library" "Adafruit GFX Library" "WebSockets"
+      - name: Compile
+        run: |
+          mkdir wifi_repeater
+          cp wifi_repeater.ino wifi_repeater/
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out wifi_repeater
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/*.bin
