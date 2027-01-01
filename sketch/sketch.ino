@@ -99,19 +99,17 @@ void wifiFloodTask(void* parameter) {
 }
 
 void bleFloodTask(void* parameter) {
-  BLEAdvertisementData advData;
-  BLEAdvertisementData scanData;
-
   while (true) {
     uint8_t mac[6];
     generateRandomMAC(mac);
 
-    advData.clear();
+    BLEAdvertisementData advData;
+    BLEAdvertisementData scanData;
+
     advData.setFlags(0x06);
     advData.setName("JAM");
-    advData.setManufacturerData(String((char*)mac, 6));
+    advData.setManufacturerData(std::string((char*)mac, 6));
 
-    scanData.clear();
     scanData.setName("JAMMER");
 
     pAdvertising->setAdvertisementData(advData);
