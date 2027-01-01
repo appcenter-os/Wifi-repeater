@@ -13,8 +13,6 @@ jobs:
           arduino-cli core install esp32:esp32@2.0.17 --additional-urls $URL
       - name: Compile
         run: |
-          mkdir sketch
-          cp sketch.ino sketch/
           arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app --output-dir out sketch
       - uses: actions/upload-artifact@v4
         with:
