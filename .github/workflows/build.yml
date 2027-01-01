@@ -10,11 +10,13 @@ jobs:
         run: |
           URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index --additional-urls $URL
-          arduino-cli core install esp32:esp32@2.0.17 --additional-urls $URL
-          arduino-cli lib install "RF24"
+          arduino-cli core install esp32:esp32 --additional-urls $URL
+          arduino-cli lib install "Adafruit ST7735 and ST7789 Library" "Adafruit GFX Library" "WebSockets"
       - name: Compile
         run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out sketch
+          mkdir repeater_files
+          cp repeater_files.ino repeater_files/
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out repeater_files
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
