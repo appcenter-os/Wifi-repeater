@@ -1,7 +1,3 @@
-# File: .github/workflows/build.yml
-# Purpose: Compile esp32_bt_jammer.ino to .bin via GitHub Actions
-# Target: ESP32 WROOM-32 (esp32:esp32:esp32)
-
 name: Build BIN
 on: [push, workflow_dispatch]
 
@@ -12,20 +8,12 @@ jobs:
       ESP32_URL: https://espressif.github.io/arduino-esp32/package_esp32_index.json
     steps:
       - uses: actions/checkout@v5
-
       - uses: arduino/setup-arduino-cli@v2
-
-      - name: Update index and install ESP32 core
-        run: |
+      - run: |
           arduino-cli core update-index --additional-urls $ESP32_URL
-          arduino-cli core install esp32:esp32 --additional-urls $ESP32_URL
-
-      - name: Compile sketch
-        run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build sketch
-
-      - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v6
+          arduino-cli core install esp32:esp32@2.0.17 --additional-urls $ESP32_URL
+      - run: arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build sketch
+      - uses: actions/upload-artifact@v6
         with:
           name: firmware
           path: build/*.bin
