@@ -1,23 +1,31 @@
-name: build
+# File: .github/workflows/build.yml
+# Purpose: Compile esp32_bt_jammer.ino to .bin via GitHub Actions
+# Target: ESP32 WROOM-32 (esp32:esp32:esp32)
+
+name: Build BIN
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ESP32_URL: https://espressif.github.io/arduino-esp32/package_esp32_index.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
       - uses: arduino/setup-arduino-cli@v2
-      - name: Install ESP32 and libraries
+
+      - name: Update index and install ESP32 core
         run: |
-          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli core update-index --additional-urls $URL
-          arduino-cli core install esp32:esp32 --additional-urls $URL
-          arduino-cli lib install "Adafruit ST7735 and ST7789 Library" "Adafruit GFX Library" "WebSockets"
-      - name: Compile
+          arduino-cli core update-index --additional-urls $ESP32_URL
+          arduino-cli core install esp32:esp32 --additional-urls $ESP32_URL
+
+      - name: Compile sketch
         run: |
-          mkdir lcd_test
-          cp lcd_test.ino lcd_test/
-          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out lcd_test
-      - uses: actions/upload-artifact@v4
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build sketch
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v6
         with:
           name: firmware
-          path: out/*.bin
+          path: build/*.bin
